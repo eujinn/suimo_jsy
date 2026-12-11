@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>靜思語心靈夥伴</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <h1>靜思語心靈夥伴</h1>
+      <p class="subtitle">回答三個問題，為您送上一句智慧靜思語</p>
+    </header>
+
+    <main id="app">
+      <!-- Questions Flow -->
+      <div id="questions-container" class="card">
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="step-indicators">
+          <span class="step active" data-step="1">1</span>
+          <span class="step" data-step="2">2</span>
+          <span class="step" data-step="3">3</span>
+        </div>
+
+        <div id="question-content">
+          <!-- Dynamically rendered -->
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div id="loading-container" class="card hidden">
+        <div class="loading-spinner"></div>
+        <p>正在為您尋找最適合的靜思語...</p>
+        <p class="loading-hint">沉澱心情，靜待智慧</p>
+      </div>
+
+      <!-- Result -->
+      <div id="result-container" class="card hidden">
+        <div class="result-header">
+          <span class="lotus-icon">🪷</span>
+          <h2>獻給您的靜思語</h2>
+        </div>
+        <div id="result-content"></div>
+        <button id="restart-btn" class="btn-secondary">再問一次</button>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>以智慧點亮生活 · 靜思語心靈夥伴</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

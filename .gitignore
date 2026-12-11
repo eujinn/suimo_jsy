@@ -1,0 +1,8 @@
+node_modules/
+config.js
+venv/
+__pycache__/
+*.pyc
+.DS_Store
+public/quotes.json
+public/translations.json

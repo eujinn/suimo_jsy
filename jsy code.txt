@@ -1,0 +1,308 @@
+// ================= 設定區 =================
+const GEMINI_API_KEY = "AIzaSyAv4aPmy3FjxneqyWy4xqVNCrMUQsLJvms";
+const SUPABASE_URL = "https://ypayfpjmtstgupzlqjen.supabase.co"; // 例如 https://xxxx.supabase.co
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlwYXlmcGptdHN0Z3VwemxxamVuIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc1NzI1OTA2NSwiZXhwIjoyMDcyODM1MDY1fQ.kXlZK8zbEuEzJ_WKXUNOfbbv3Y9RM4r3TTc6tVdNOTg";
+
+const SHEET_NAME = "Sheet1";
+const LOG_SHEET_NAME = "對話紀錄";    // ⬅️ 請確認有補上這一行！
+const EMBEDDING_MODEL = "gemini-embedding-001";
+const CHAT_MODEL = "gemini-3.5-flash-lite";
+// ==========================================
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu("🤖 AI 靜思語系統")
+    .addItem("同步資料至 Supabase", "syncSheetToSupabase")
+    .addToUi();
+}
+
+function syncSheetToSupabase() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+  const data = sheet.getDataRange().getValues();
+  
+  if (data[0][2] !== "同步狀態") {
+    sheet.getRange(1, 3).setValue("同步狀態");
+  }
+
+  let syncCount = 0;
+  const maxBatchPerRun = 80;
+
+  for (let i = 1; i < data.length; i++) {
+    const id = data[i][0];
+    const quote = String(data[i][1]).trim();
+    const status = data[i][2];
+
+    if (!id || !quote || status === "已同步") continue;
+
+    try {
+      const embedding = getGeminiEmbedding(quote, "RETRIEVAL_DOCUMENT");
+      upsertToSupabase(id, quote, embedding);
+      
+      sheet.getRange(i + 1, 3).setValue("已同步");
+      syncCount++;
+      Utilities.sleep(300);
+
+      if (syncCount >= maxBatchPerRun) {
+        SpreadsheetApp.getUi().alert(`已完成本批次 ${syncCount} 筆同步！\n請再次點擊「同步資料至 Supabase」繼續同步剩餘資料。`);
+        return;
+      }
+    } catch (err) {
+      Logger.log(`第 ${id} 筆同步失敗: ${err.message}`);
+      sheet.getRange(i + 1, 3).setValue("失敗: " + err.message);
+    }
+  }
+
+  SpreadsheetApp.getUi().alert(`🎉 全部同步完成！本次共更新 ${syncCount} 筆靜思語。`);
+}
+
+function getGeminiEmbedding(text, taskType) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${EMBEDDING_MODEL}:embedContent?key=${GEMINI_API_KEY}`;
+  const payload = {
+    model: `models/${EMBEDDING_MODEL}`,
+    content: { parts: [{ text: text }] },
+    taskType: taskType,
+    outputDimensionality: 768
+  };
+
+  const options = {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+
+  const response = UrlFetchApp.fetch(url, options);
+  const json = JSON.parse(response.getContentText());
+  
+  if (json.error) {
+    throw new Error(json.error.message);
+  }
+  return json.embedding.values;
+}
+
+function upsertToSupabase(id, content, embedding) {
+  const url = `${SUPABASE_URL}/rest/v1/jingsi_quotes`;
+  const payload = {
+    id: Number(id),
+    content: content,
+    embedding: embedding,
+    updated_at: new Date().toISOString()
+  };
+
+  const options = {
+    method: "post",
+    contentType: "application/json",
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Prefer": "resolution=merge-duplicates"
+    },
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+
+  const response = UrlFetchApp.fetch(url, options);
+  if (response.getResponseCode() >= 400) {
+    throw new Error(response.getContentText());
+  }
+}
+
+/**
+ * 新增：將使用者的輸入心情與 AI 回覆寫入 Google Sheet
+ */
+function logConversationToSheet(userQuestion, aiReply) {
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let logSheet = ss.getSheetByName(LOG_SHEET_NAME);
+    
+    // 若「對話紀錄」工作表不存在，自動建立並加上標題列
+    if (!logSheet) {
+      logSheet = ss.insertSheet(LOG_SHEET_NAME);
+      logSheet.appendRow(["時間戳記", "使用者心情 / 提問", "AI 靜思語回覆"]);
+      logSheet.getRange("A1:C1").setFontWeight("bold").setBackground("#e8f0ec");
+      logSheet.setFrozenRows(1);
+    }
+
+    const now = Utilities.formatDate(new Date(), Session.getScriptTimeZone() || "Asia/Kuala_Lumpur", "yyyy-MM-dd HH:mm:ss");
+    logSheet.appendRow([now, userQuestion, aiReply]);
+  } catch (err) {
+    // 若寫入紀錄失敗，僅在後台留存日誌，不影響前端正常顯示回覆
+    Logger.log("寫入對話紀錄失敗: " + err.message);
+  }
+}
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    const userQuestion = data.question;
+    const history = data.history || [];
+    
+    if (!userQuestion) {
+      return createJsonResponse({ error: "問題不能為空" });
+    }
+
+    const reply = askJingsiAI(userQuestion, history);
+    
+    // 自動將本次提問與回覆記錄到 Google Sheet
+    logConversationToSheet(userQuestion, reply);
+
+    return createJsonResponse({ reply: reply });
+
+  } catch (err) {
+    return createJsonResponse({ error: err.message });
+  }
+}
+
+function doGet() {
+  return createJsonResponse({ status: "OK", message: "AI 靜思語 API 正常運作中" });
+}
+
+function createJsonResponse(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function askJingsiAI(userQuestion, history = []) {
+  try {
+    // 步驟 A：將使用者的問題轉為向量
+    const queryEmbedding = getGeminiEmbedding(userQuestion, "RETRIEVAL_QUERY");
+
+    // 步驟 B：到 Supabase 搜尋最相近的 5 句真實靜思語
+    const rpcUrl = `${SUPABASE_URL}/rest/v1/rpc/match_jingsi_quotes`;
+    const rpcPayload = {
+      query_embedding: queryEmbedding,
+      match_threshold: 0.20,
+      match_count: 5
+    };
+
+    const rpcResponse = UrlFetchApp.fetch(rpcUrl, {
+      method: "post",
+      contentType: "application/json",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`
+      },
+      payload: JSON.stringify(rpcPayload),
+      muteHttpExceptions: true
+    });
+
+    const matchedQuotes = JSON.parse(rpcResponse.getContentText());
+
+    if (!Array.isArray(matchedQuotes) || matchedQuotes.length === 0) {
+      return "感謝您的分享。\n\n無論遇到什麼困難，請先給自己一個深呼吸，靜下心來，智慧自然會浮現。\n\n---\n\nThank you for sharing.\n\nNo matter what difficulties you face, take a deep breath and calm your mind; wisdom will naturally emerge.";
+    }
+
+    const candidatesList = matchedQuotes
+      .map((q, idx) => `選項${idx + 1}（quote_id: ${q.id}）：${q.content}`)
+      .join("\n");
+
+    // 步驟 C：強制使用 JSON 格式輸出，確保「中文情緒同理 + 真實靜思語 + 完整英文翻譯」缺一不可
+    const systemPrompt = `你是一位充滿智慧、慈悲與溫暖的「靜思語心靈夥伴」。
+請從下方【資料庫真實靜思語候選清單】中，挑選 1 句最適合安慰提問者、並引導自我轉念的靜思語。
+
+【資料庫真實靜思語候選清單】：
+${candidatesList}
+
+【內容與排版原則（務必嚴格遵守）】：
+1. **即使用戶只輸入一兩個字（例如「懶惰」、「好累」、「煩」），也必須給予完整、溫暖的長篇開導（中文至少 4～5 句、約 100～120 字），絕對不可敷衍或只寫一句話，且需要用【您】而不是用【你】**。
+2. **先同理對方情緒**：第一句先溫柔地接住對方的狀態（例如理解人在疲憊或缺乏動力時難免想停下腳步），不責備、不說教。
+3. **自然融入真實靜思語**：在段落中順暢引述你挑選的那一整句靜思語（例如寫：證嚴法師曾說：「...」），**必須 100% 逐字與清單完全一致**，絕不可編造或改字。
+4. **一句一段排版**：無論中文或英文，每寫完一個完整句子，就用兩個換行符號（\\n\\n）分段，讓閱讀輕鬆透氣。
+5. **完整英文翻譯**：en_reply 必須是 zh_reply 的完整、逐句對應英文翻譯（同樣一句一段），不可只翻摘要。
+6. **格式純淨**：絕對不可在文字中使用任何 Markdown 星號（** 或 *）。
+7. **结尾必须有新年祝福语，且需用【您】
+
+【必須嚴格回傳的 JSON 格式】：
+{
+  "quote_id": 176,
+  "zh_reply": "第一句情緒同理。\\n\\n第二句溫暖引導。\\n\\n證嚴法師曾說：「與清單100%一致的原文」\\n\\n第四句鼓勵的話。",
+  "en_reply": "First sentence of empathy.\\n\\nSecond sentence of gentle guidance.\\n\\nMaster Cheng Yen once said, \\"Exact English translation of the quote.\\"\\n\\nFourth sentence of encouragement."
+}`;
+
+    const cleanHistory = history
+      .filter(item => item.role === "user")
+      .slice(-3)
+      .map(item => ({
+        role: "user",
+        parts: [{ text: item.text }]
+      }));
+
+    cleanHistory.push({
+      role: "user",
+      parts: [{ text: userQuestion }]
+    });
+
+    const chatPayload = {
+      systemInstruction: {
+        parts: [{ text: systemPrompt }]
+      },
+      contents: cleanHistory,
+      generationConfig: {
+        temperature: 0.3,
+        responseMimeType: "application/json" // 強制模型輸出完整 JSON 物件，不會中途截斷
+      }
+    };
+
+    const fallbackModels = [
+      CHAT_MODEL,
+      "gemini-2.5-flash-lite",
+      "gemini-2.5-flash"
+    ];
+
+    for (let i = 0; i < fallbackModels.length; i++) {
+      const currentModel = fallbackModels[i];
+      const chatUrl = `https://generativelanguage.googleapis.com/v1beta/models/${currentModel}:generateContent?key=${GEMINI_API_KEY}`;
+
+      const chatResponse = UrlFetchApp.fetch(chatUrl, {
+        method: "post",
+        contentType: "application/json",
+        payload: JSON.stringify(chatPayload),
+        muteHttpExceptions: true
+      });
+
+      const chatJson = JSON.parse(chatResponse.getContentText());
+
+      if (!chatJson.error && chatJson.candidates && chatJson.candidates[0]) {
+        const rawText = chatJson.candidates[0].content.parts[0].text;
+        
+        try {
+          const parsed = JSON.parse(rawText);
+          let chosenQuote = matchedQuotes[0];
+
+          if (parsed.quote_id) {
+            const found = matchedQuotes.find(q => Number(q.id) === Number(parsed.quote_id));
+            if (found) chosenQuote = found;
+          }
+
+          let zhText = (parsed.zh_reply || "").replace(/\*/g, "").trim();
+          let enText = (parsed.en_reply || "").replace(/\*/g, "").trim();
+
+          // 確保資料庫真實靜思語完整包含在中文回覆中
+          if (!zhText.includes(chosenQuote.content)) {
+            zhText = `有時候感到提不起勁是很正常的，先別急著責怪自己。\n\n證嚴法師曾說：「${chosenQuote.content}」\n\n` + zhText;
+          }
+
+          // 整理成「一句一段」的清爽空行
+          zhText = zhText.replace(/([^\n])\n([^\n])/g, "$1\n\n$2").replace(/\n{3,}/g, "\n\n");
+          enText = enText.replace(/([^\n])\n([^\n])/g, "$1\n\n$2").replace(/\n{3,}/g, "\n\n");
+
+          if (enText) {
+            return `${zhText}\n\n---\n\n${enText}`;
+          }
+          return zhText;
+
+        } catch (parseErr) {
+          // 若極少數情況 JSON 解析失敗，直接清理星號後回傳
+          return rawText.replace(/\*/g, "").trim();
+        }
+      }
+
+      Utilities.sleep(1000);
+    }
+
+    return `先給自己一點空間沉澱心情吧。\n\n證嚴法師曾說：「${matchedQuotes[0].content}」\n\n願這句話陪伴你度過此刻的狀態，為你帶來平靜與力量。\n\n---\n\nGive yourself a moment to settle your heart.\n\nMaster Cheng Yen once said, "${matchedQuotes[0].content}"\n\nMay these words accompany you right now and bring you peace and strength.`;
+
+  } catch (e) {
+    return "發生錯誤，請稍後再試：" + e.message;
+  }
+}
