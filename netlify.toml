@@ -1,0 +1,9 @@
+[build]
+  publish = "public"
+  command = "echo 'Static site ready'"
+
+[[redirects]]
+  from = "/api/*"
+  to = "https://suimo-jsy.onrender.com/api/:splat"
+  status = 200
+  force = true
