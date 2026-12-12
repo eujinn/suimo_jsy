@@ -5,7 +5,10 @@ import urllib.error
 
 from flask import Flask, request, jsonify, send_from_directory
 
-from config import GEMINI_API_KEY, SUPABASE_URL, SUPABASE_KEY, EMBEDDING_MODEL
+GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://ypayfpjmtstgupzlqjen.supabase.co")
+SUPABASE_KEY = os.environ["SUPABASE_KEY"]
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-001")
 
 app = Flask(__name__, static_folder=None)
 
