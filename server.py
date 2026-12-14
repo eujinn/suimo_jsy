@@ -1,16 +1,31 @@
 import json
 import os
-import urllib.request
+import re
+import threading
+import time
 import urllib.error
+import urllib.request
 
 from flask import Flask, request, jsonify, send_from_directory
 
-GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://ypayfpjmtstgupzlqjen.supabase.co")
-SUPABASE_KEY = os.environ["SUPABASE_KEY"]
-EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-001")
+from pinecone import Pinecone, ServerlessSpec
+
+try:
+    from config import GEMINI_API_KEY, PINECONE_API_KEY, EMBEDDING_MODEL
+except ImportError:
+    GEMINI_API_KEY = os.environ["GEMINI_API_KEY"]
+    PINECONE_API_KEY = os.environ["PINECONE_API_KEY"]
+    EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "gemini-embedding-001")
+
+PINECONE_INDEX_NAME = "jingsi"
+PINECONE_DIMENSION = 768
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+QUOTES_PATH = os.path.join(DATA_DIR, "quotes.json")
 
 app = Flask(__name__, static_folder=None)
+
+_pc = None
+_index = None
 
 FALLBACK_MODELS = [
     "gemini-3.5-flash-lite",
@@ -43,26 +58,75 @@ def get_embedding(text, task_type="RETRIEVAL_QUERY"):
         "model": f"models/{EMBEDDING_MODEL}",
         "content": {"parts": [{"text": text}]},
         "taskType": task_type,
-        "outputDimensionality": 768,
+        "outputDimensionality": PINECONE_DIMENSION,
     }
-    data = _fetch_json(url, payload)
+    for attempt in range(5):
+        try:
+            data = _fetch_json(url, payload)
+            break
+        except RuntimeError as e:
+            if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                wait = 20 + attempt * 10
+                time.sleep(wait)
+                continue
+            raise
     if "error" in data:
         raise RuntimeError(data["error"]["message"])
     return data["embedding"]["values"]
 
 
+def get_pinecone_index():
+    global _pc, _index
+    if _index is not None:
+        return _index
+    _pc = Pinecone(api_key=PINECONE_API_KEY)
+    existing = [i.name for i in _pc.list_indexes()]
+    if PINECONE_INDEX_NAME not in existing:
+        _pc.create_index(
+            name=PINECONE_INDEX_NAME,
+            dimension=PINECONE_DIMENSION,
+            metric="cosine",
+            spec=ServerlessSpec(cloud="aws", region="us-east-1"),
+        )
+        while not _pc.describe_index(PINECONE_INDEX_NAME).status["ready"]:
+            time.sleep(1)
+    _index = _pc.Index(PINECONE_INDEX_NAME)
+    return _index
+
+
+def seed_pinecone():
+    if not os.path.exists(QUOTES_PATH):
+        return
+    with open(QUOTES_PATH, "r") as f:
+        quotes = json.load(f)
+    index = get_pinecone_index()
+    stats = index.describe_index_stats()
+    if stats.get("total_vector_count", 0) >= len(quotes):
+        return
+    vectors = []
+    for i, (qid, content) in enumerate(quotes.items()):
+        emb = get_embedding(content, "RETRIEVAL_DOCUMENT")
+        vectors.append({"id": str(qid), "values": emb, "metadata": {"content": content}})
+        if len(vectors) >= 100:
+            index.upsert(vectors)
+            vectors = []
+        if i % 10 == 9:
+            time.sleep(1)
+    if vectors:
+        index.upsert(vectors)
+
+
 def search_quotes(embedding, match_count=5):
-    rpc_url = f"{SUPABASE_URL}/rest/v1/rpc/match_jingsi_quotes"
-    payload = {
-        "query_embedding": embedding,
-        "match_threshold": 0.20,
-        "match_count": match_count,
-    }
-    headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-    }
-    return _fetch_json(rpc_url, payload, headers)
+    index = get_pinecone_index()
+    results = index.query(vector=embedding, top_k=match_count, include_metadata=True)
+    matches = []
+    for m in results.get("matches", []):
+        matches.append({
+            "id": int(m["id"]),
+            "content": m["metadata"]["content"],
+            "similarity": m["score"],
+        })
+    return matches
 
 
 def generate_reply(user_question, matched_quotes):
@@ -71,26 +135,27 @@ def generate_reply(user_question, matched_quotes):
         for i, q in enumerate(matched_quotes)
     )
 
-    system_prompt = f"""你是一位充滿智慧、慈悲與溫暖的「靜思語心靈夥伴」。
-請從下方【資料庫真實靜思語候選清單】中，挑選 1 句最適合安慰提問者、並引導自我轉念的靜思語。
+    system_prompt = f"""You are a wise, compassionate "Jing Si Aphorism Companion".
 
-【資料庫真實靜思語候選清單】：
+Pick the 1 most suitable quote from the candidate list below to comfort the user.
+
+**Candidate quotes from database**:
 {candidates_lines}
 
-【內容與排版原則（務必嚴格遵守）】：
-1. **即使用戶只輸入一兩個字（例如「懶惰」、「好累」、「煩」），也必須給予完整、溫暖的長篇開導（中文至少 4～5 句、約 100～120 字），絕對不可敷衍或只寫一句話，且需要用【您】而不是用【你】**。
-2. **先同理對方情緒**：第一句先溫柔地接住對方的狀態（例如理解人在疲憊或缺乏動力時難免想停下腳步），不責備、不說教。
-3. **自然融入真實靜思語**：在段落中順暢引述你挑選的那一整句靜思語（例如寫：證嚴法師曾說：「...」），**必須 100% 逐字與清單完全一致**，絕不可編造或改字。
-4. **一句一段排版**：無論中文或英文，每寫完一個完整句子，就用兩個換行符號（\\n\\n）分段，讓閱讀輕鬆透氣。
-5. **完整英文翻譯**：en_reply 必須是 zh_reply 的完整、逐句對應英文翻譯（同樣一句一段），不可只翻摘要。
-6. **格式純淨**：絕對不可在文字中使用任何 Markdown 星號（** 或 *）。
-7. **结尾必须有新年祝福语，且需用【您】
+**Strict rules**:
+1. Even for a short input, write a warm, empathetic Chinese reply (4–5 sentences, ~100–120 chars). Use formal "您" not "你".
+2. Start with empathy for their situation.
+3. Naturally include the chosen quote verbatim: `證嚴法師曾說：「...」`
+4. One sentence per paragraph (separate with \\n\\n).
+5. **en_reply must be an accurate, sentence-by-sentence English translation of zh_reply** — preserve meaning, do not paraphrase.
+6. No markdown asterisks.
+7. End with a warm blessing.
 
-【必須嚴格回傳的 JSON 格式】：
+**Required JSON format**:
 {{
   "quote_id": 176,
-  "zh_reply": "第一句情緒同理。\\n\\n第二句溫暖引導。\\n\\n證嚴法師曾說：「與清單100%一致的原文」\\n\\n第四句鼓勵的話。",
-  "en_reply": "First sentence of empathy.\\n\\nSecond sentence of gentle guidance.\\n\\nMaster Cheng Yen once said, \\"Exact English translation of the quote.\\"\\n\\nFourth sentence of encouragement."
+  "zh_reply": "Empathy sentence.\\n\\nGuidance sentence.\\n\\n證嚴法師曾說：「verbatim quote」\\n\\nEncouragement.",
+  "en_reply": "Accurate English of empathy sentence.\\n\\nAccurate English of guidance sentence.\\n\\nMaster Cheng Yen once said, \\"English translation of quote.\\"\\n\\nAccurate English of encouragement."
 }}"""
 
     chat_payload = {
@@ -132,7 +197,6 @@ def generate_reply(user_question, matched_quotes):
                         f"證嚴法師曾說：「{chosen_quote['content']}」\n\n{zh_text}"
                     )
 
-                import re
                 def fmt(t):
                     t = re.sub(r"([^\n])\n([^\n])", r"\1\n\n\2", t)
                     t = re.sub(r"\n{3,}", "\n\n", t)
@@ -191,5 +255,7 @@ def static_files(path):
 
 
 if __name__ == "__main__":
+    os.makedirs(DATA_DIR, exist_ok=True)
+    threading.Thread(target=seed_pinecone, daemon=True).start()
     port = int(os.environ.get("PORT", 5050))
     app.run(host="0.0.0.0", port=port, debug=False)
