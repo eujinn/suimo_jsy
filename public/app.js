@@ -132,25 +132,41 @@ async function submitAnswers() {
   questionsContainer.classList.add('hidden');
   loadingContainer.classList.remove('hidden');
 
-  try {
-    const res = await fetch('/api/ask', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ question: combinedPrompt }),
-    });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch('/api/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question: combinedPrompt }),
+      });
 
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || '請求失敗');
+      const contentType = res.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        if (attempt < 2) {
+          await new Promise((r) => setTimeout(r, 5000));
+          continue;
+        }
+        throw new Error('伺服器尚未準備好，請稍後再試');
+      }
+
+      if (!res.ok) {
+        const err = await res.json();
+        throw new Error(err.error || '請求失敗');
+      }
+
+      const data = await res.json();
+      resultData = data;
+      showResult(data);
+      return;
+    } catch (err) {
+      if (attempt >= 2) {
+        loadingContainer.classList.add('hidden');
+        questionsContainer.classList.remove('hidden');
+        alert('發生錯誤：' + err.message);
+        return;
+      }
+      await new Promise((r) => setTimeout(r, 5000));
     }
-
-    const data = await res.json();
-    resultData = data;
-    showResult(data);
-  } catch (err) {
-    loadingContainer.classList.add('hidden');
-    questionsContainer.classList.remove('hidden');
-    alert('發生錯誤：' + err.message);
   }
 }
 
