@@ -242,6 +242,11 @@ def ask():
         return jsonify({"error": str(e)}), 500
 
 
+@app.route("/api/ping")
+def ping():
+    return jsonify({"ok": True})
+
+
 @app.route("/")
 def index():
     return send_from_directory("public", "index.html")

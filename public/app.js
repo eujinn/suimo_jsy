@@ -132,6 +132,11 @@ async function submitAnswers() {
   questionsContainer.classList.add('hidden');
   loadingContainer.classList.remove('hidden');
 
+  try {
+    await fetch('/api/ping', { method: 'GET' });
+  } catch {}
+  await new Promise((r) => setTimeout(r, 2000));
+
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch('/api/ask', {
