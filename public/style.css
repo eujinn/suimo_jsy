@@ -322,6 +322,44 @@ body {
   line-height: 1.6;
 }
 
+.export-section {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #e8e0d0;
+  text-align: center;
+}
+
+.export-label {
+  font-size: 12px;
+  color: #8a7a6a;
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.export-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn-export {
+  padding: 10px 24px;
+  background: #f8f5f0;
+  border: 2px solid #b8a080;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: inherit;
+  color: #5a4a3a;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-export:hover {
+  background: #b8a080;
+  color: #fff;
+}
+
 #restart-btn {
   display: block;
   margin: 32px auto 0;
