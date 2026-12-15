@@ -168,6 +168,7 @@ function showResult(data) {
   }
 
   if (data.en_reply) {
+    html += `<div class="divider"><span>✦</span></div>`;
     html += `<div class="en-block">${data.en_reply.replace(/\n/g, '<br>')}</div>`;
   }
 
