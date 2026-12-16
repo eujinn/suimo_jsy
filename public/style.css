@@ -277,8 +277,15 @@ body {
   word-break: break-word;
 }
 
-.result-content .zh-block {
+.result-content .zh-block,
+.result-content .en-block {
   margin-bottom: 20px;
+  white-space: pre-wrap;
+}
+
+.result-content .en-block {
+  color: #6a5a4a;
+  font-style: italic;
 }
 
 .divider {
@@ -297,11 +304,6 @@ body {
   flex: 1;
   height: 1px;
   background: #e0d8c8;
-}
-
-.result-content .en-block {
-  color: #6a5a4a;
-  font-style: italic;
 }
 
 .result-quote-label {
