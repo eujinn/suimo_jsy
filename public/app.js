@@ -247,27 +247,24 @@ async function exportImage() {
     ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
 
-    const quote = resultData.quote || '';
-    if (quote) {
-      drawWrappedText(ctx, quote, W / 2, 340, W - 160, 48, '#fff');
-    }
+    const color = '#306e7f';
 
     if (selectedLang === 'en') {
-      drawWrappedText(ctx, resultData.en_reply || resultData.zh_reply, W / 2, 520, W - 180, 38, '#f0e8d8');
+      drawWrappedText(ctx, resultData.en_reply || resultData.zh_reply, W / 2, 400, W - 180, 38, color);
     } else if (selectedLang === 'both') {
       const zh = resultData.zh_reply || '';
       const en = resultData.en_reply || '';
-      const zhH = drawWrappedText(ctx, zh, W / 2, 520, W - 180, 34, '#f0e8d8');
-      const divider = 520 + zhH + 30;
-      ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+      const zhH = drawWrappedText(ctx, zh, W / 2, 400, W - 180, 34, color);
+      const divider = 400 + zhH + 30;
+      ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(120, divider);
       ctx.lineTo(W - 120, divider);
       ctx.stroke();
-      drawWrappedText(ctx, en, W / 2, divider + 50, W - 180, 30, '#d8d0c0');
+      drawWrappedText(ctx, en, W / 2, divider + 50, W - 180, 30, color);
     } else {
-      drawWrappedText(ctx, resultData.zh_reply || '', W / 2, 520, W - 180, 40, '#f0e8d8');
+      drawWrappedText(ctx, resultData.zh_reply || '', W / 2, 400, W - 180, 40, color);
     }
 
     const link = document.createElement('a');
