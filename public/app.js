@@ -181,11 +181,6 @@ function showResult(data) {
 
   let html = '';
 
-  if (data.quote) {
-    html += `<div class="result-quote-label">— 靜思語 —</div>`;
-    html += `<div class="result-quote-text">「${data.quote}」</div>`;
-  }
-
   if (data.zh_reply) {
     html += `<div class="zh-block">${data.zh_reply.replace(/\n/g, '<br>')}</div>`;
   }
