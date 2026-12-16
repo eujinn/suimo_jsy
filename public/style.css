@@ -290,12 +290,13 @@ body {
   word-break: break-word;
 }
 
-.result-content .zh-block {
+.result-content .zh-block,
+.result-content .en-block {
   margin-bottom: 20px;
+  line-height: 1.8;
 }
 
 .result-content .en-block {
-  margin-bottom: 20px;
   color: #6a5a4a;
   font-style: italic;
 }
@@ -304,7 +305,7 @@ body {
   text-align: center;
   color: #c8b8a0;
   font-size: 14px;
-  margin: 24px 0;
+  margin: 20px 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -316,24 +317,6 @@ body {
   flex: 1;
   height: 1px;
   background: #e0d8c8;
-}
-
-.result-quote-label {
-  text-align: center;
-  font-size: 12px;
-  color: #8a7a6a;
-  margin-bottom: 4px;
-  letter-spacing: 1px;
-}
-
-.result-quote-text {
-  text-align: center;
-  font-size: 17px;
-  font-weight: 600;
-  color: #5a4a3a;
-  padding: 16px 0;
-  font-style: italic;
-  line-height: 1.6;
 }
 
 .action-row {
