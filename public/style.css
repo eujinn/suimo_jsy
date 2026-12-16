@@ -294,11 +294,17 @@ body {
 .result-content .en-block {
   margin-bottom: 20px;
   line-height: 1.8;
+  white-space: pre-wrap;
 }
 
 .result-content .en-block {
   color: #6a5a4a;
   font-style: italic;
+  word-spacing: 0.5px;
+}
+
+.result-content .bilingual {
+  font-size: 14px;
 }
 
 .divider {
@@ -326,10 +332,6 @@ body {
   display: flex;
   gap: 12px;
   justify-content: center;
-}
-
-.result-content .bilingual {
-  font-size: 14px;
 }
 
 .btn-export {
