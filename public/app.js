@@ -45,7 +45,6 @@ const loadingContainer = document.getElementById('loading-container');
 const resultContainer = document.getElementById('result-container');
 const resultContent = document.getElementById('result-content');
 const progressFill = document.getElementById('progress-fill');
-const restartBtn = document.getElementById('restart-btn');
 
 function t(obj) {
   return selectedLang === 'both' ? `${obj.zh} / ${obj.en}` : obj[selectedLang];
@@ -297,7 +296,5 @@ function restart() {
   questionsContainer.classList.remove('hidden');
   renderLanguagePicker();
 }
-
-restartBtn.addEventListener('click', restart);
 
 renderLanguagePicker();
