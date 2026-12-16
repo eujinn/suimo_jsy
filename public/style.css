@@ -52,6 +52,19 @@ body {
   display: none !important;
 }
 
+.lang-picker {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 48px 0;
+}
+
+.lang-picker .mcq-option {
+  width: 160px;
+  padding: 24px;
+  font-size: 20px;
+}
+
 /* Progress Bar */
 .progress-bar {
   height: 4px;

@@ -34,9 +34,10 @@ const questions = [
   },
 ];
 
-let currentStep = 0;
+let currentStep = -1;
 let answers = [];
 let resultData = null;
+let selectedLang = 'zh';
 
 const questionContent = document.getElementById('question-content');
 const questionsContainer = document.getElementById('questions-container');
@@ -47,13 +48,32 @@ const progressFill = document.getElementById('progress-fill');
 const restartBtn = document.getElementById('restart-btn');
 
 function updateProgress() {
-  const pct = ((currentStep + 1) / questions.length) * 100;
+  const pct = currentStep < 0 ? 0 : ((currentStep + 1) / questions.length) * 100;
   progressFill.style.width = `${pct}%`;
 
   document.querySelectorAll('.step').forEach((el) => {
     const stepNum = parseInt(el.dataset.step, 10);
     el.classList.toggle('active', stepNum === currentStep + 1);
     el.classList.toggle('done', stepNum <= currentStep);
+  });
+}
+
+function renderLanguagePicker() {
+  currentStep = -1;
+  updateProgress();
+  questionContent.innerHTML = `
+    <div class="question-label">選擇語言 / Language</div>
+    <div class="lang-picker">
+      <button class="mcq-option" data-lang="zh">中文</button>
+      <button class="mcq-option" data-lang="en">English</button>
+    </div>
+  `;
+  document.querySelectorAll('.lang-picker .mcq-option').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      selectedLang = btn.dataset.lang;
+      currentStep = 0;
+      renderQuestion();
+    });
   });
 }
 
@@ -83,7 +103,7 @@ function renderQuestion() {
       ${optionsHtml}
     </div>
     <div class="button-row">
-      ${currentStep > 0 ? '<button class="btn-secondary" id="prev-btn">上一題</button>' : ''}
+      <button class="btn-secondary" id="back-lang-btn">← 語言</button>
       <button class="btn-primary" id="next-btn" ${!selected ? 'disabled' : ''}>
         ${currentStep < questions.length - 1 ? '下一題' : '看看靜思語'}
       </button>
@@ -100,8 +120,6 @@ function renderQuestion() {
   });
 
   const nextBtn = document.getElementById('next-btn');
-  const prevBtn = document.getElementById('prev-btn');
-
   nextBtn.addEventListener('click', () => {
     if (!answers[currentStep]) return;
     currentStep++;
@@ -109,13 +127,7 @@ function renderQuestion() {
     renderQuestion();
   });
 
-  if (prevBtn) {
-    prevBtn.addEventListener('click', () => {
-      currentStep--;
-      updateProgress();
-      renderQuestion();
-    });
-  }
+  document.getElementById('back-lang-btn').addEventListener('click', renderLanguagePicker);
 
   updateProgress();
 }
@@ -179,34 +191,21 @@ function showResult(data) {
   loadingContainer.classList.add('hidden');
   resultContainer.classList.remove('hidden');
 
+  const reply = selectedLang === 'en' ? (data.en_reply || data.zh_reply) : data.zh_reply;
+
   let html = '';
-
-  if (data.zh_reply) {
-    html += `<div class="zh-block">${data.zh_reply.replace(/\n/g, '<br>')}</div>`;
+  if (reply) {
+    html += `<div class="zh-block">${reply.replace(/\n/g, '<br>')}</div>`;
   }
-
-  if (data.en_reply) {
-    html += `<div class="divider"><span>✦</span></div>`;
-    html += `<div class="en-block">${data.en_reply.replace(/\n/g, '<br>')}</div>`;
-  }
-
   html += `<div class="export-section">
-    <div class="export-label">— 匯出為圖片 —</div>
-    <div class="export-buttons">
-      <button class="btn-export" data-lang="zh">中文</button>
-      <button class="btn-export" data-lang="en">English</button>
-      <button class="btn-export" data-lang="both">雙語</button>
-    </div>
+    <button class="btn-export" id="export-btn">匯出圖片</button>
   </div>`;
 
   resultContent.innerHTML = html;
-
-  document.querySelectorAll('.btn-export').forEach((btn) => {
-    btn.addEventListener('click', () => exportImage(btn.dataset.lang));
-  });
+  document.getElementById('export-btn').addEventListener('click', exportImage);
 }
 
-async function exportImage(lang) {
+async function exportImage() {
   const imgUrl = '/静思语.jpeg';
   const bg = new Image();
   bg.crossOrigin = 'anonymous';
@@ -214,44 +213,27 @@ async function exportImage(lang) {
   bg.onload = () => {
     const W = 1080;
     const H = 1920;
-
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
     ctx.drawImage(bg, 0, 0, W, H);
-
     ctx.fillStyle = 'rgba(0,0,0,0.3)';
     ctx.fillRect(0, 0, W, H);
-
     ctx.textAlign = 'center';
 
-    const quote = resultData.quote;
-    const zh = resultData.zh_reply || '';
-    const en = resultData.en_reply || '';
+    const text = selectedLang === 'en' ? (resultData.en_reply || resultData.zh_reply) : resultData.zh_reply;
+    const fontSize = selectedLang === 'en' ? 38 : 40;
+    const quote = resultData.quote || '';
 
-    if (lang === 'zh' || lang === 'both') {
-      drawWrappedText(ctx, quote, W / 2, 340, W - 160, 52, '#fff');
-      drawWrappedText(ctx, zh, W / 2, 520, W - 180, 40, '#f0e8d8');
-      if (lang === 'both') {
-        const divider = W / 2;
-        ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        const topDivider = 520 + measureHeight(zh, W - 180, 40) + 40;
-        ctx.moveTo(120, topDivider);
-        ctx.lineTo(W - 120, topDivider);
-        ctx.stroke();
-        drawWrappedText(ctx, en, W / 2, topDivider + 60, W - 180, 34, '#d8d0c0');
-      }
-    } else {
+    if (quote) {
       drawWrappedText(ctx, quote, W / 2, 340, W - 160, 48, '#fff');
-      drawWrappedText(ctx, en, W / 2, 520, W - 180, 38, '#f0e8d8');
     }
+    drawWrappedText(ctx, text, W / 2, quote ? 520 : 400, W - 180, fontSize, '#f0e8d8');
 
     const link = document.createElement('a');
-    link.download = `静思语_${lang}.png`;
+    link.download = `静思语_${selectedLang}.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   };
@@ -281,49 +263,19 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
   if (line) lines.push(line);
 
   const lineHeight = fontSize * 1.6;
-  const totalHeight = lines.length * lineHeight;
-
-  lines.forEach((l, i) => {
-    ctx.fillText(l, x, startY + i * lineHeight);
-  });
-
-  return totalHeight;
-}
-
-function measureHeight(text, maxWidth, fontSize) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  ctx.font = `normal ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
-
-  const chars = text.split('');
-  let lines = 0;
-  let line = '';
-
-  for (const ch of chars) {
-    if (ch === '\n') {
-      lines++;
-      line = '';
-    } else if (ctx.measureText(line + ch).width > maxWidth) {
-      lines++;
-      line = ch;
-    } else {
-      line += ch;
-    }
-  }
-  if (line) lines++;
-  return lines * fontSize * 1.6;
+  lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
 }
 
 function restart() {
-  currentStep = 0;
+  currentStep = -1;
   answers = [];
   resultData = null;
   resultContainer.classList.add('hidden');
   loadingContainer.classList.add('hidden');
   questionsContainer.classList.remove('hidden');
-  renderQuestion();
+  renderLanguagePicker();
 }
 
 restartBtn.addEventListener('click', restart);
 
-renderQuestion();
+renderLanguagePicker();
