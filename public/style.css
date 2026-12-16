@@ -336,24 +336,17 @@ body {
   line-height: 1.6;
 }
 
-.export-section {
+.action-row {
   margin-top: 32px;
   padding-top: 24px;
   border-top: 1px solid #e8e0d0;
-  text-align: center;
-}
-
-.export-label {
-  font-size: 12px;
-  color: #8a7a6a;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
-}
-
-.export-buttons {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   justify-content: center;
+}
+
+.result-content .bilingual {
+  font-size: 14px;
 }
 
 .btn-export {

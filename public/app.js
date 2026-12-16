@@ -1,35 +1,35 @@
 const questions = [
   {
     id: 1,
-    text: '您今天的心情如何？',
+    text: { zh: '您今天的心情如何？', en: 'How are you feeling today?' },
     options: [
-      { label: '開心愉快', value: '今天心情開心愉快，充滿正能量' },
-      { label: '平靜安穩', value: '今天心情平靜安穩，沒有特別波動' },
-      { label: '疲倦無力', value: '今天覺得疲倦無力，提不起勁' },
-      { label: '煩躁焦慮', value: '今天感到煩躁焦慮，心神不寧' },
-      { label: '悲傷難過', value: '今天心情悲傷難過，想找人傾訴' },
+      { label: { zh: '開心愉快', en: 'Happy & Joyful' }, value: '今天心情開心愉快，充滿正能量' },
+      { label: { zh: '平靜安穩', en: 'Calm & Peaceful' }, value: '今天心情平靜安穩，沒有特別波動' },
+      { label: { zh: '疲倦無力', en: 'Tired & Drained' }, value: '今天覺得疲倦無力，提不起勁' },
+      { label: { zh: '煩躁焦慮', en: 'Anxious & Restless' }, value: '今天感到煩躁焦慮，心神不寧' },
+      { label: { zh: '悲傷難過', en: 'Sad & Upset' }, value: '今天心情悲傷難過，想找人傾訴' },
     ],
   },
   {
     id: 2,
-    text: '最近生活中，哪件事最讓您有感觸？',
+    text: { zh: '最近生活中，哪件事最讓您有感觸？', en: 'What has touched you most recently?' },
     options: [
-      { label: '工作學業', value: '最近在工作或學業上遇到了一些挑戰和壓力' },
-      { label: '人際關係', value: '最近在人際關係或家庭相處上有些體會和感觸' },
-      { label: '健康身心', value: '最近在健康和身心狀態上有些需要關注的地方' },
-      { label: '人生方向', value: '最近在思考人生方向和未來的規劃' },
-      { label: '日常點滴', value: '最近在生活中感受到一些微小但溫暖的時刻' },
+      { label: { zh: '工作學業', en: 'Work / Study' }, value: '最近在工作或學業上遇到了一些挑戰和壓力' },
+      { label: { zh: '人際關係', en: 'Relationships' }, value: '最近在人際關係或家庭相處上有些體會和感觸' },
+      { label: { zh: '健康身心', en: 'Health & Body' }, value: '最近在健康和身心狀態上有些需要關注的地方' },
+      { label: { zh: '人生方向', en: 'Life Direction' }, value: '最近在思考人生方向和未來的規劃' },
+      { label: { zh: '日常點滴', en: 'Daily Moments' }, value: '最近在生活中感受到一些微小但溫暖的時刻' },
     ],
   },
   {
     id: 3,
-    text: '此刻的您，最需要什麼？',
+    text: { zh: '此刻的您，最需要什麼？', en: 'What do you need most right now?' },
     options: [
-      { label: '平靜', value: '我需要內心的平靜，讓自己安定下來' },
-      { label: '鼓勵', value: '我需要被鼓勵，給自己繼續前進的力量' },
-      { label: '智慧', value: '我需要智慧，看清眼前的困惑和選擇' },
-      { label: '陪伴', value: '我需要被理解與陪伴，感受溫暖' },
-      { label: '放下', value: '我需要學會放下，不再執著於某些事情' },
+      { label: { zh: '平靜', en: 'Peace' }, value: '我需要內心的平靜，讓自己安定下來' },
+      { label: { zh: '鼓勵', en: 'Encouragement' }, value: '我需要被鼓勵，給自己繼續前進的力量' },
+      { label: { zh: '智慧', en: 'Wisdom' }, value: '我需要智慧，看清眼前的困惑和選擇' },
+      { label: { zh: '陪伴', en: 'Companionship' }, value: '我需要被理解與陪伴，感受溫暖' },
+      { label: { zh: '放下', en: 'Letting Go' }, value: '我需要學會放下，不再執著於某些事情' },
     ],
   },
 ];
@@ -46,6 +46,10 @@ const resultContainer = document.getElementById('result-container');
 const resultContent = document.getElementById('result-content');
 const progressFill = document.getElementById('progress-fill');
 const restartBtn = document.getElementById('restart-btn');
+
+function t(obj) {
+  return selectedLang === 'both' ? `${obj.zh} / ${obj.en}` : obj[selectedLang];
+}
 
 function updateProgress() {
   const pct = currentStep < 0 ? 0 : ((currentStep + 1) / questions.length) * 100;
@@ -92,14 +96,14 @@ function renderQuestion() {
       (opt) => `
       <button class="mcq-option${selected === opt.value ? ' selected' : ''}"
               data-value="${opt.value}">
-        ${opt.label}
+        ${t(opt.label)}
       </button>`
     )
     .join('');
 
   questionContent.innerHTML = `
     <div class="question-label">問題 ${currentStep + 1} / ${questions.length}</div>
-    <div class="question-text">${q.text}</div>
+    <div class="question-text">${t(q.text)}</div>
     <div class="mcq-grid">
       ${optionsHtml}
     </div>
@@ -192,22 +196,27 @@ function showResult(data) {
   loadingContainer.classList.add('hidden');
   resultContainer.classList.remove('hidden');
 
+  const isBoth = selectedLang === 'both';
   let html = '';
+
   if (selectedLang === 'en') {
     html += `<div class="zh-block">${(data.en_reply || data.zh_reply).replace(/\n/g, '<br>')}</div>`;
-  } else if (selectedLang === 'both') {
-    html += `<div class="zh-block">${(data.zh_reply || '').replace(/\n/g, '<br>')}</div>`;
+  } else if (isBoth) {
+    html += `<div class="zh-block bilingual">${(data.zh_reply || '').replace(/\n/g, '<br>')}</div>`;
     html += `<div class="divider"><span>✦</span></div>`;
-    html += `<div class="en-block">${(data.en_reply || '').replace(/\n/g, '<br>')}</div>`;
+    html += `<div class="en-block bilingual">${(data.en_reply || '').replace(/\n/g, '<br>')}</div>`;
   } else {
     html += `<div class="zh-block">${(data.zh_reply || '').replace(/\n/g, '<br>')}</div>`;
   }
-  html += `<div class="export-section">
-    <button class="btn-export" id="export-btn">🖼️ 匯出圖片</button>
+
+  html += `<div class="action-row">
+    <button class="btn-export" id="export-btn">🖼️ ${isBoth ? '匯出' : '匯出圖片'}</button>
+    <button class="btn-secondary" id="restart-from-result-btn">↺ 重新開始</button>
   </div>`;
 
   resultContent.innerHTML = html;
   document.getElementById('export-btn').addEventListener('click', exportImage);
+  document.getElementById('restart-from-result-btn').addEventListener('click', restart);
 }
 
 async function exportImage() {
@@ -229,26 +238,24 @@ async function exportImage() {
     ctx.textAlign = 'center';
 
     const quote = resultData.quote || '';
-
     if (quote) {
       drawWrappedText(ctx, quote, W / 2, 340, W - 160, 48, '#fff');
     }
 
     if (selectedLang === 'en') {
-      const text = resultData.en_reply || resultData.zh_reply;
-      drawWrappedText(ctx, text, W / 2, 520, W - 180, 38, '#f0e8d8');
+      drawWrappedText(ctx, resultData.en_reply || resultData.zh_reply, W / 2, 520, W - 180, 38, '#f0e8d8');
     } else if (selectedLang === 'both') {
       const zh = resultData.zh_reply || '';
       const en = resultData.en_reply || '';
-      const zhH = drawWrappedText(ctx, zh, W / 2, 520, W - 180, 40, '#f0e8d8');
-      const divider = 520 + zhH + 40;
+      const zhH = drawWrappedText(ctx, zh, W / 2, 520, W - 180, 34, '#f0e8d8');
+      const divider = 520 + zhH + 30;
       ctx.strokeStyle = 'rgba(255,255,255,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(120, divider);
       ctx.lineTo(W - 120, divider);
       ctx.stroke();
-      drawWrappedText(ctx, en, W / 2, divider + 60, W - 180, 34, '#d8d0c0');
+      drawWrappedText(ctx, en, W / 2, divider + 50, W - 180, 30, '#d8d0c0');
     } else {
       drawWrappedText(ctx, resultData.zh_reply || '', W / 2, 520, W - 180, 40, '#f0e8d8');
     }
@@ -269,22 +276,16 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
   const chars = text.split('');
   let lines = [];
   let line = '';
-
   for (const ch of chars) {
-    if (ch === '\n') {
-      lines.push(line);
-      line = '';
-    } else if (ctx.measureText(line + ch).width > maxWidth) {
-      lines.push(line);
-      line = ch;
-    } else {
-      line += ch;
-    }
+    if (ch === '\n') { lines.push(line); line = ''; }
+    else if (ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ch; }
+    else { line += ch; }
   }
   if (line) lines.push(line);
 
   const lineHeight = fontSize * 1.6;
   lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+  return lines.length * lineHeight;
 }
 
 function restart() {
