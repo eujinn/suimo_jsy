@@ -46,8 +46,20 @@ const resultContainer = document.getElementById('result-container');
 const resultContent = document.getElementById('result-content');
 const progressFill = document.getElementById('progress-fill');
 
+const ui = {
+  '問題': { zh: '問題', en: 'Question' },
+  '下一題': { zh: '下一題', en: 'Next' },
+  '看看靜思語': { zh: '看看靜思語', en: 'See my quote' },
+  '語言': { zh: '語言', en: 'Language' },
+  '選擇語言': { zh: '選擇語言', en: 'Choose language' },
+};
+
 function t(obj) {
   return selectedLang === 'both' ? `${obj.zh} / ${obj.en}` : obj[selectedLang];
+}
+
+function ut(key) {
+  return t(ui[key]);
 }
 
 function updateProgress() {
@@ -65,7 +77,7 @@ function renderLanguagePicker() {
   currentStep = -1;
   updateProgress();
   questionContent.innerHTML = `
-    <div class="question-label">選擇語言 / Language</div>
+    <div class="question-label">${ut('選擇語言')}</div>
     <div class="lang-picker">
       <button class="mcq-option" data-lang="zh">中文</button>
       <button class="mcq-option" data-lang="en">English</button>
@@ -100,17 +112,16 @@ function renderQuestion() {
     )
     .join('');
 
+  const nextLabel = currentStep < questions.length - 1 ? ut('下一題') : ut('看看靜思語');
   questionContent.innerHTML = `
-    <div class="question-label">問題 ${currentStep + 1} / ${questions.length}</div>
+    <div class="question-label">${ut('問題')} ${currentStep + 1} / ${questions.length}</div>
     <div class="question-text">${t(q.text)}</div>
     <div class="mcq-grid">
       ${optionsHtml}
     </div>
     <div class="button-row">
-      <button class="btn-secondary" id="back-lang-btn">← 語言</button>
-      <button class="btn-primary" id="next-btn" ${!selected ? 'disabled' : ''}>
-        ${currentStep < questions.length - 1 ? '下一題' : '看看靜思語'}
-      </button>
+      <button class="btn-secondary" id="back-lang-btn">← ${ut('語言')}</button>
+      <button class="btn-primary" id="next-btn" ${!selected ? 'disabled' : ''}>${nextLabel}</button>
     </div>
   `;
 
