@@ -189,9 +189,8 @@ JSON format:
                 zh_text = parsed.get("zh_reply", "").replace("*", "").strip()
                 en_text = parsed.get("en_reply", "").replace("*", "").strip()
 
-                if chosen_quote["content"] not in zh_text:
+                if "證嚴法師" not in zh_text:
                     zh_text = f"{zh_text}\n\n證嚴法師曾說：「{chosen_quote['content']}」"
-                if chosen_quote["content"] not in en_text:
                     en_text = f"{en_text}\n\nMaster Cheng Yen once said, \"{chosen_quote['content']}\""
 
                 def fmt(t):
