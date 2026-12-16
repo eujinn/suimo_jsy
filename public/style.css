@@ -290,13 +290,12 @@ body {
   word-break: break-word;
 }
 
-.result-content .zh-block,
-.result-content .en-block {
+.result-content .zh-block {
   margin-bottom: 20px;
-  white-space: pre-wrap;
 }
 
 .result-content .en-block {
+  margin-bottom: 20px;
   color: #6a5a4a;
   font-style: italic;
 }

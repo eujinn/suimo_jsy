@@ -203,7 +203,7 @@ function showResult(data) {
     html += `<div class="zh-block">${(data.zh_reply || '').replace(/\n/g, '<br>')}</div>`;
   }
   html += `<div class="export-section">
-    <button class="btn-export" id="export-btn">匯出圖片</button>
+    <button class="btn-export" id="export-btn">🖼️ 匯出圖片</button>
   </div>`;
 
   resultContent.innerHTML = html;
