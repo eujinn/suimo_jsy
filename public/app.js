@@ -202,6 +202,21 @@ async function submitAnswers() {
   }
 }
 
+function formatReply(text) {
+  if (!text) return '';
+  const parts = text.split('\n\n');
+  const quoteLine = parts[0] || '';
+  const rest = parts.slice(1).join('\n\n');
+  let html = '';
+  if (quoteLine) {
+    html += `<div class="quote-line">${quoteLine.replace(/\n/g, '<br>')}</div>`;
+  }
+  if (rest) {
+    html += `<div class="message-body">${rest.replace(/\n/g, '<br>')}</div>`;
+  }
+  return html;
+}
+
 function showResult(data) {
   loadingContainer.classList.add('hidden');
   resultContainer.classList.remove('hidden');
@@ -210,13 +225,13 @@ function showResult(data) {
   let html = '';
 
   if (selectedLang === 'en') {
-    html += `<div class="zh-block">${(data.en_reply || data.zh_reply).replace(/\n/g, '<br>')}</div>`;
+    html += formatReply(data.en_reply || data.zh_reply);
   } else if (isBoth) {
-    html += `<div class="zh-block bilingual">${(data.zh_reply || '').replace(/\n/g, '<br>')}</div>`;
+    html += `<div class="zh-block bilingual">${formatReply(data.zh_reply || '')}</div>`;
     html += `<div class="divider"><span>✦</span></div>`;
-    html += `<div class="en-block bilingual">${(data.en_reply || '').replace(/\n/g, '<br>')}</div>`;
+    html += `<div class="en-block bilingual">${formatReply(data.en_reply || '')}</div>`;
   } else {
-    html += `<div class="zh-block">${(data.zh_reply || '').replace(/\n/g, '<br>')}</div>`;
+    html += formatReply(data.zh_reply || '');
   }
 
   html += `<div class="action-row">
@@ -249,22 +264,39 @@ async function exportImage() {
 
     const color = '#306e7f';
 
+    function drawReply(text, startY, quoteSize, bodySize) {
+      const parts = text.split('\n\n');
+      const quoteLine = parts[0] || '';
+      const rest = parts.slice(1).join('\n\n');
+      let y = startY;
+      if (quoteLine) {
+        ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+        ctx.fillStyle = color;
+        const quoteLines = wrapText(ctx, quoteLine, W - 180);
+        const qh = quoteLines.length * quoteSize * 1.5;
+        quoteLines.forEach((l, i) => ctx.fillText(l, W / 2, y + i * quoteSize * 1.5));
+        y += qh + 20;
+      }
+      if (rest) {
+        drawWrappedText(ctx, rest, W / 2, y, W - 180, bodySize, color);
+        y += rest.split('\n\n').length * bodySize * 1.8;
+      }
+      return y;
+    }
+
     if (selectedLang === 'en') {
-      drawWrappedText(ctx, resultData.en_reply || resultData.zh_reply, W / 2, 400, W - 180, 38, color);
+      drawReply(resultData.en_reply || resultData.zh_reply, 400, 44, 36);
     } else if (selectedLang === 'both') {
-      const zh = resultData.zh_reply || '';
-      const en = resultData.en_reply || '';
-      const zhH = drawWrappedText(ctx, zh, W / 2, 400, W - 180, 34, color);
-      const divider = 400 + zhH + 30;
+      const zhEnd = drawReply(resultData.zh_reply || '', 400, 42, 32) + 30;
       ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(120, divider);
-      ctx.lineTo(W - 120, divider);
+      ctx.moveTo(120, zhEnd);
+      ctx.lineTo(W - 120, zhEnd);
       ctx.stroke();
-      drawWrappedText(ctx, en, W / 2, divider + 50, W - 180, 30, color);
+      drawReply(resultData.en_reply || '', zhEnd + 50, 38, 28);
     } else {
-      drawWrappedText(ctx, resultData.zh_reply || '', W / 2, 400, W - 180, 40, color);
+      drawReply(resultData.zh_reply || '', 400, 46, 38);
     }
 
     const link = document.createElement('a');
@@ -273,6 +305,19 @@ async function exportImage() {
     link.click();
   };
   bg.src = imgUrl;
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const chars = text.split('');
+  const lines = [];
+  let line = '';
+  for (const ch of chars) {
+    if (ch === '\n') { lines.push(line); line = ''; }
+    else if (ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ch; }
+    else { line += ch; }
+  }
+  if (line) lines.push(line);
+  return lines;
 }
 
 function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {

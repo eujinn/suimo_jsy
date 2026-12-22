@@ -290,6 +290,21 @@ body {
   word-break: break-word;
 }
 
+.quote-line {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e0d8c8;
+}
+
+.message-body {
+  font-size: 16px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+}
+
 .result-content .zh-block,
 .result-content .en-block {
   margin-bottom: 20px;
