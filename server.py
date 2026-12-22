@@ -192,9 +192,12 @@ JSON format:
                 zh_text = parsed.get("zh_reply", "").replace("*", "").strip()
                 en_text = parsed.get("en_reply", "").replace("*", "").strip()
 
-                if "證嚴法師" not in zh_text:
-                    zh_text = f"「{chosen_quote['content']}」 ——证严法师静思语\n\n{zh_text}"
-                    en_text = f"\"{chosen_quote['content']}\" — Master Cheng Yen\n\n{en_text}"
+                zh_quote_format = f"「{chosen_quote['content']}」 ——"
+                en_quote_format = f"\"{chosen_quote['content']}\" — Master"
+                if zh_quote_format not in zh_text:
+                    zh_text = f"{zh_quote_format}证严法师静思语\n\n{zh_text}"
+                if en_quote_format not in en_text:
+                    en_text = f"{en_quote_format} Cheng Yen\n\n{en_text}"
 
                 def fmt(t):
                     t = re.sub(r"([^\n])\n([^\n])", r"\1\n\n\2", t)

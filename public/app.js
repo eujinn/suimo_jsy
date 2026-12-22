@@ -63,6 +63,10 @@ function ut(key) {
 }
 
 function updateProgress() {
+  const showing = currentStep >= 0;
+  document.querySelector('.step-indicators').classList.toggle('hidden', !showing);
+  document.querySelector('.progress-bar').classList.toggle('hidden', !showing);
+
   const pct = currentStep < 0 ? 0 : ((currentStep + 1) / questions.length) * 100;
   progressFill.style.width = `${pct}%`;
 
