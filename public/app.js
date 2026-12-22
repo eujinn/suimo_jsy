@@ -159,12 +159,17 @@ async function submitAnswers() {
   questionsContainer.classList.add('hidden');
   loadingContainer.classList.remove('hidden');
 
-  try {
-    await fetch('/api/ping', { method: 'GET' });
-  } catch {}
-  await new Promise((r) => setTimeout(r, 2000));
+  for (let warmup = 0; warmup < 6; warmup++) {
+    try {
+      await fetch('/api/ping', { method: 'GET' });
+      await new Promise((r) => setTimeout(r, 1000));
+      break;
+    } catch {
+      await new Promise((r) => setTimeout(r, 8000));
+    }
+  }
 
-  for (let attempt = 0; attempt < 3; attempt++) {
+  for (let attempt = 0; attempt < 4; attempt++) {
     try {
       const res = await fetch('/api/ask', {
         method: 'POST',
@@ -174,8 +179,8 @@ async function submitAnswers() {
 
       const contentType = res.headers.get('content-type') || '';
       if (!contentType.includes('application/json')) {
-        if (attempt < 2) {
-          await new Promise((r) => setTimeout(r, 5000));
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, 8000));
           continue;
         }
         throw new Error('伺服器尚未準備好，請稍後再試');
