@@ -199,7 +199,10 @@ JSON:
 
                 if "——" not in zh_text:
                     zh_text = f"「{chosen_quote['content']}」 ——证严法师静思语\n\n{zh_text}"
-                if "\" — " not in en_text and "\"—" not in en_text:
+                import re
+                en_text = re.sub(r'「[^」]+」', '', en_text).strip()
+                en_text = re.sub(r'[\u4e00-\u9fff]{3,}法師.*?(?:\n|$)', '', en_text).strip()
+                if not en_text.startswith('"'):
                     en_text = f"\"{chosen_quote['content']}\" — Master Cheng Yen\n\n{en_text}"
 
                 def fmt(t):
