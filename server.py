@@ -150,6 +150,7 @@ Guidelines:
 - Write like a real person talking, not a script.
 - No asterisks or markdown.
 - No forced "blessing".
+- Do NOT repeat the quote anywhere else after line 1 — quote appears exactly once.
 
 JSON format:
 {{
@@ -192,8 +193,8 @@ JSON format:
                 en_text = parsed.get("en_reply", "").replace("*", "").strip()
 
                 if "證嚴法師" not in zh_text:
-                    zh_text = f"{zh_text}\n\n證嚴法師曾說：「{chosen_quote['content']}」"
-                    en_text = f"{en_text}\n\nMaster Cheng Yen once said, \"{chosen_quote['content']}\""
+                    zh_text = f"「{chosen_quote['content']}」 ——证严法师静思语\n\n{zh_text}"
+                    en_text = f"\"{chosen_quote['content']}\" — Master Cheng Yen\n\n{en_text}"
 
                 def fmt(t):
                     t = re.sub(r"([^\n])\n([^\n])", r"\1\n\n\2", t)
