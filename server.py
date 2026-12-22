@@ -141,7 +141,7 @@ Pick the 1 best quote from this list:
 {candidates_lines}
 
 **IMPORTANT — Reply structure**:
-- Line 1: The quote alone in this exact format: 「{chosen_quote_verbatim}」 ——证严法师静思语
+- Line 1: The quote alone in this exact format: 「the quote you picked」 ——证严法师静思语
 - Line 3+: Short empathetic message (2–4 sentences). Use "您" (formal you).
 - Use \\n\\n between each paragraph.
 - en_reply follows the same structure: quote first with attribution, then empathetic message.
