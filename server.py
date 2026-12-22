@@ -39,14 +39,21 @@ def _fetch_json(url, data=None, headers=None):
     if data is not None:
         req.data = json.dumps(data).encode("utf-8")
         req.add_header("Content-Type", "application/json")
-    try:
-        with urllib.request.urlopen(req) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {e.code}: {body}")
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"URL error: {e.reason}")
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            body = e.read().decode("utf-8", errors="replace")
+            if attempt < 2 and e.code in (429, 500, 502, 503):
+                time.sleep(3)
+                continue
+            raise RuntimeError(f"HTTP {e.code}: {body}")
+        except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as e:
+            if attempt < 2:
+                time.sleep(3)
+                continue
+            raise RuntimeError(f"Connection error: {e}")
 
 
 def get_embedding(text, task_type="RETRIEVAL_QUERY"):
