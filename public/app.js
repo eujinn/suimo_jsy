@@ -83,7 +83,7 @@ function renderLanguagePicker() {
   questionContent.innerHTML = `
     <div class="question-label">${ut('選擇語言')}</div>
     <div class="lang-picker">
-      <button class="mcq-option" data-lang="zh">中文</button>
+      <button class="mcq-option" data-lang="zh">繁體中文</button>
       <button class="mcq-option" data-lang="en">English</button>
       <button class="mcq-option" data-lang="both">雙語 / Both</button>
     </div>

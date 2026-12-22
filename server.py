@@ -154,6 +154,7 @@ Pick the 1 best quote from this list:
 - en_reply follows the same structure: quote first with attribution, then empathetic message.
 
 Guidelines:
+- zh_reply must be in Traditional Chinese (繁體中文), not Simplified.
 - Write like a real person talking, not a script.
 - No asterisks or markdown.
 - No forced "blessing".
