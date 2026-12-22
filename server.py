@@ -155,7 +155,7 @@ No English text. Quote appears ONLY in line 1.
 **en_reply** — English only:
 Line 1: English translation of the picked quote — "English quote" — Master Cheng Yen
 Line 3+: English version of the same empathetic message, 2–4 sentences.
-No Chinese text.
+No Chinese text. The quote line must be the ENGLISH translation of the quote, NOT the Chinese original.
 
 JSON:
 {{
@@ -197,12 +197,10 @@ JSON:
                 zh_text = parsed.get("zh_reply", "").replace("*", "").strip()
                 en_text = parsed.get("en_reply", "").replace("*", "").strip()
 
-                zh_quote_format = f"「{chosen_quote['content']}」 ——"
-                en_quote_format = f"\"{chosen_quote['content']}\" — Master"
-                if zh_quote_format not in zh_text:
-                    zh_text = f"{zh_quote_format}证严法师静思语\n\n{zh_text}"
-                if en_quote_format not in en_text:
-                    en_text = f"{en_quote_format} Cheng Yen\n\n{en_text}"
+                if "——" not in zh_text:
+                    zh_text = f"「{chosen_quote['content']}」 ——证严法师静思语\n\n{zh_text}"
+                if "\" — " not in en_text and "\"—" not in en_text:
+                    en_text = f"\"{chosen_quote['content']}\" — Master Cheng Yen\n\n{en_text}"
 
                 def fmt(t):
                     t = re.sub(r"([^\n])\n([^\n])", r"\1\n\n\2", t)
