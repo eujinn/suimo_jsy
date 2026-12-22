@@ -142,29 +142,26 @@ def generate_reply(user_question, matched_quotes):
         for i, q in enumerate(matched_quotes)
     )
 
-    system_prompt = f"""You are a kind friend who shares Jing Si aphorisms.
+    system_prompt = f"""You write Jing Si aphorism replies. Output TWO separate fields.
 
-Pick the 1 best quote from this list:
+Pick the 1 best quote from:
 {candidates_lines}
 
-**IMPORTANT — Reply structure**:
-- Line 1: The quote alone in this exact format: 「the quote you picked」 ——证严法师静思语
-- Line 3+: Short empathetic message (2–4 sentences). Use "您" (formal you).
-- Use \\n\\n between each paragraph.
-- en_reply follows the same structure: quote first with attribution, then empathetic message.
+**zh_reply** — Traditional Chinese only:
+Line 1: 「picked quote」 ——证严法师静思语
+Line 3+: 2–4 sentences of warm, natural empathy. Use "您". One idea per paragraph (\\n\\n).
+No English text. Quote appears ONLY in line 1.
 
-Guidelines:
-- zh_reply must be in Traditional Chinese (繁體中文), not Simplified.
-- Write like a real person talking, not a script.
-- No asterisks or markdown.
-- No forced "blessing".
-- Do NOT repeat the quote anywhere else after line 1 — quote appears exactly once.
+**en_reply** — English only:
+Line 1: English translation of the picked quote — "English quote" — Master Cheng Yen
+Line 3+: English version of the same empathetic message, 2–4 sentences.
+No Chinese text.
 
-JSON format:
+JSON:
 {{
   "quote_id": 176,
-  "zh_reply": "「quote」 ——证严法师静思语\\n\\nEmpathetic message line 1.\\n\\nEmpathetic message line 2.",
-  "en_reply": ""English quote" — Master Cheng Yen\\n\\nEmpathetic message line 1.\\n\\nEmpathetic message line 2."
+  "zh_reply": "「擁有是負擔，不計較就自在」 ——证严法师静思语\\n\\nEmpathy sentence.\\n\\nNext thought.",
+  "en_reply": "\\"Possession is a burden\\" — Master Cheng Yen\\n\\nEmpathy sentence.\\n\\nNext thought."
 }}"""
 
     chat_payload = {
