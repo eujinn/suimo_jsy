@@ -287,8 +287,8 @@ async function exportImage() {
         y += qh + 20;
       }
       if (rest) {
-        drawWrappedText(ctx, rest, W / 2, y, W - 180, bodySize, color);
-        y += rest.split('\n\n').length * bodySize * 1.8;
+        const bodyH = drawWrappedText(ctx, rest, W / 2, y, W - 180, bodySize, color);
+        y += bodyH + 20;
       }
       return y;
     }
