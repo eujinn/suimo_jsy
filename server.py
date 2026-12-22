@@ -149,13 +149,13 @@ Pick the 1 best quote from:
 
 **zh_reply** — Traditional Chinese only:
 Line 1: 「picked quote」 ——证严法师静思语
-Line 3+: 1–2 short sentences of warm empathy. Use "您". Keep it brief.
-No English text. Quote appears ONLY in line 1.
+Line 3+: 3–4 moderate sentences (~120–150 chars total). Warm empathy. Use "您".
+No English text. Quote only in line 1.
 
 **en_reply** — English only:
-Line 1: English translation of the picked quote — "English quote" — Master Cheng Yen
-Line 3+: English version, 1–2 short sentences.
-No Chinese text. The quote line must be the ENGLISH translation of the quote, NOT the Chinese original.
+Line 1: English quote — "English quote" — Master Cheng Yen
+Line 3+: 3–4 moderate sentences (~80–100 words). Same meaning as zh.
+No Chinese text. English quote only.
 
 JSON:
 {{
