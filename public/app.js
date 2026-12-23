@@ -283,22 +283,21 @@ async function exportImage() {
 
     function drawReply(text, startY, quoteSize, bodySize) {
       const parts = text.split('\n\n');
-      const rest = parts.slice(2).join('\n\n');
       let y = startY;
       for (let i = 0; i < Math.min(2, parts.length); i++) {
-        const line = parts[i];
-        if (line) {
+        if (parts[i]) {
           ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
           ctx.fillStyle = color;
-          const wrapLines = wrapText(ctx, line, W - 180);
+          const wrapLines = wrapText(ctx, parts[i], W - 180);
           const lh = wrapLines.length * quoteSize * 1.8;
           wrapLines.forEach((l, j) => ctx.fillText(l, W / 2, y + j * quoteSize * 1.8));
           y += lh + 10;
         }
       }
-      if (rest) {
+      const bodyText = parts.slice(2).join('\n\n');
+      if (bodyText.trim()) {
         y += 6;
-        const bodyH = drawWrappedText(ctx, rest, W / 2, y, W - 180, bodySize, color);
+        const bodyH = drawWrappedText(ctx, bodyText, W / 2, y, W - 180, bodySize, color);
         y += bodyH + 20;
       }
       return y;
