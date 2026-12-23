@@ -236,9 +236,9 @@ function formatReply(text) {
 
 function showResult(data) {
   loadingContainer.classList.add('hidden');
-  resultContainer.classList.remove('hidden');
   document.querySelector('.result-header h2').textContent =
     selectedLang === 'en' ? 'A Jing Si Aphorism for You' : '獻給您的靜思語';
+  resultContainer.classList.remove('hidden');
 
   const isBoth = selectedLang === 'both';
   let html = '';
