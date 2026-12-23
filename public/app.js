@@ -267,8 +267,6 @@ async function exportImage() {
     const ctx = canvas.getContext('2d');
 
     ctx.drawImage(bg, 0, 0, W, H);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
 
     const color = '#306e7f';
