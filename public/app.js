@@ -371,6 +371,26 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
 
+  text = text.replace(/\n{3,}/g, '\n\n');
+  const paras = text.split('\n\n');
+  let allLines = [];
+  for (const para of paras) {
+    if (!para) { allLines.push(''); continue; }
+    const lines = para.includes(' ') ? _wrapWords(ctx, para, maxWidth) : _wrapChars(ctx, para, maxWidth);
+    allLines.push(...lines);
+    allLines.push('');
+  }
+  allLines = allLines.filter((l, i, a) => !(l === '' && a[i-1] === ''));
+  const lineHeight = fontSize * 1.6;
+  allLines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+  return allLines.length * lineHeight;
+}
+
+function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
+  ctx.font = `normal ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+  ctx.fillStyle = color;
+  ctx.textBaseline = 'top';
+
   const lines = text.includes(' ') ? _wrapWords(ctx, text, maxWidth) : _wrapChars(ctx, text, maxWidth);
 
   const lineHeight = fontSize * 1.6;
