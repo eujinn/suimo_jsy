@@ -307,7 +307,7 @@ async function exportImage() {
     if (selectedLang === 'en') {
       drawReply(resultData.en_reply || resultData.zh_reply, 220, 29, 23);
     } else if (selectedLang === 'both') {
-      const zhEnd = drawReply(resultData.zh_reply || '', 220, 27, 21) + 15;
+      const zhEnd = drawReply(resultData.zh_reply || '', 160, 27, 21) + 15;
       ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
