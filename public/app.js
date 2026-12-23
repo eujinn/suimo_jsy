@@ -52,6 +52,9 @@ const ui = {
   '看看靜思語': { zh: '看看靜思語', en: 'See my quote' },
   '語言': { zh: '語言', en: 'Language' },
   '選擇語言': { zh: '選擇語言', en: 'Choose language' },
+  '匯出': { zh: '匯出', en: 'Export' },
+  '匯出圖片': { zh: '匯出圖片', en: 'Export Image' },
+  '重新開始': { zh: '重新開始', en: 'Restart' },
 };
 
 function t(obj) {
@@ -245,8 +248,8 @@ function showResult(data) {
   }
 
   html += `<div class="action-row">
-    <button class="btn-export" id="export-btn">🖼️ ${isBoth ? '匯出' : '匯出圖片'}</button>
-    <button class="btn-secondary" id="restart-from-result-btn">↺ 重新開始</button>
+    <button class="btn-export" id="export-btn">🖼️ ${isBoth ? ut('匯出') : ut('匯出圖片')}</button>
+    <button class="btn-secondary" id="restart-from-result-btn">↺ ${ut('重新開始')}</button>
   </div>`;
 
   resultContent.innerHTML = html;
