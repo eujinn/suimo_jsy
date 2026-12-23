@@ -259,14 +259,16 @@ async function exportImage() {
   bg.crossOrigin = 'anonymous';
 
   bg.onload = () => {
-    const W = 1080;
-    const H = 1920;
+    const W = 720;
+    const H = 1280;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
 
     ctx.drawImage(bg, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
 
     const color = '#306e7f';
@@ -307,8 +309,8 @@ async function exportImage() {
     }
 
     const link = document.createElement('a');
-    link.download = `静思语_${selectedLang}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.download = `静思语_${selectedLang}.jpg`;
+    link.href = canvas.toDataURL('image/jpeg', 0.6);
     link.click();
   };
   bg.src = imgUrl;
