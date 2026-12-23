@@ -295,11 +295,14 @@ body {
   font-size: 18px;
   font-weight: 700;
   line-height: 1.6;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
+.quote-line:last-of-type {
   margin-bottom: 24px;
   padding-bottom: 20px;
   border-bottom: 1px solid #e0d8c8;
-  word-break: keep-all;
-  overflow-wrap: break-word;
 }
 
 .message-body {

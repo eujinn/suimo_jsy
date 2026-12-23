@@ -214,11 +214,12 @@ async function submitAnswers() {
 function formatReply(text) {
   if (!text) return '';
   const parts = text.split('\n\n');
-  const quoteLine = parts[0] || '';
-  const rest = parts.slice(1).join('\n\n');
+  const rest = parts.slice(2).join('\n\n');
   let html = '';
-  if (quoteLine) {
-    html += `<div class="quote-line">${quoteLine.replace(/\n/g, '<br>')}</div>`;
+  for (let i = 0; i < Math.min(2, parts.length); i++) {
+    if (parts[i]) {
+      html += `<div class="quote-line">${parts[i].replace(/\n/g, '<br>')}</div>`;
+    }
   }
   if (rest) {
     html += `<div class="message-body">${rest.replace(/\n/g, '<br>')}</div>`;
@@ -273,18 +274,21 @@ async function exportImage() {
 
     function drawReply(text, startY, quoteSize, bodySize) {
       const parts = text.split('\n\n');
-      const quoteLine = parts[0] || '';
-      const rest = parts.slice(1).join('\n\n');
+      const rest = parts.slice(2).join('\n\n');
       let y = startY;
-      if (quoteLine) {
-        ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
-        ctx.fillStyle = color;
-        const quoteLines = wrapText(ctx, quoteLine, W - 180);
-        const qh = quoteLines.length * quoteSize * 1.8;
-        quoteLines.forEach((l, i) => ctx.fillText(l, W / 2, y + i * quoteSize * 1.8));
-        y += qh + 16;
+      for (let i = 0; i < Math.min(2, parts.length); i++) {
+        const line = parts[i];
+        if (line) {
+          ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
+          ctx.fillStyle = color;
+          const wrapLines = wrapText(ctx, line, W - 180);
+          const lh = wrapLines.length * quoteSize * 1.8;
+          wrapLines.forEach((l, j) => ctx.fillText(l, W / 2, y + j * quoteSize * 1.8));
+          y += lh + 10;
+        }
       }
       if (rest) {
+        y += 6;
         const bodyH = drawWrappedText(ctx, rest, W / 2, y, W - 180, bodySize, color);
         y += bodyH + 20;
       }
@@ -292,9 +296,9 @@ async function exportImage() {
     }
 
     if (selectedLang === 'en') {
-      drawReply(resultData.en_reply || resultData.zh_reply, 140, 28, 22);
+      drawReply(resultData.en_reply || resultData.zh_reply, 220, 28, 22);
     } else if (selectedLang === 'both') {
-      const zhEnd = drawReply(resultData.zh_reply || '', 140, 26, 20) + 15;
+      const zhEnd = drawReply(resultData.zh_reply || '', 220, 26, 20) + 15;
       ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -303,7 +307,7 @@ async function exportImage() {
       ctx.stroke();
       drawReply(resultData.en_reply || '', zhEnd + 25, 24, 18);
     } else {
-      drawReply(resultData.zh_reply || '', 140, 30, 24);
+      drawReply(resultData.zh_reply || '', 220, 30, 24);
     }
 
     const link = document.createElement('a');
