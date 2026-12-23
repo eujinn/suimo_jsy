@@ -267,8 +267,6 @@ async function exportImage() {
     const ctx = canvas.getContext('2d');
 
     ctx.drawImage(bg, 0, 0, W, H);
-    ctx.fillStyle = 'rgba(0,0,0,0.3)';
-    ctx.fillRect(0, 0, W, H);
     ctx.textAlign = 'center';
 
     const color = '#306e7f';
@@ -294,18 +292,18 @@ async function exportImage() {
     }
 
     if (selectedLang === 'en') {
-      drawReply(resultData.en_reply || resultData.zh_reply, 400, 44, 36);
+      drawReply(resultData.en_reply || resultData.zh_reply, 240, 28, 22);
     } else if (selectedLang === 'both') {
-      const zhEnd = drawReply(resultData.zh_reply || '', 400, 42, 32) + 30;
+      const zhEnd = drawReply(resultData.zh_reply || '', 240, 26, 20) + 20;
       ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(120, zhEnd);
       ctx.lineTo(W - 120, zhEnd);
       ctx.stroke();
-      drawReply(resultData.en_reply || '', zhEnd + 50, 38, 28);
+      drawReply(resultData.en_reply || '', zhEnd + 30, 24, 18);
     } else {
-      drawReply(resultData.zh_reply || '', 400, 46, 38);
+      drawReply(resultData.zh_reply || '', 240, 30, 24);
     }
 
     const link = document.createElement('a');
