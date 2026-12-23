@@ -282,28 +282,22 @@ async function exportImage() {
     const color = '#306e7f';
 
     function drawReply(text, startY, quoteSize, bodySize) {
-      const bodyText = text.split('\n\n').slice(2).filter(Boolean).join('\n\n');
-    if (!bodyText) {
-      // No body paragraphs — render entire text as body
-      const bodyH = drawWrappedText(ctx, text, W / 2, startY, W - 180, bodySize, color);
-      return startY + bodyH + 20;
-    }
-    const quoteParts = text.split('\n\n').slice(0, 2);
+      const paras = text.split('\n\n').filter(Boolean);
       let y = startY;
-      for (let i = 0; i < quoteParts.length; i++) {
-        if (quoteParts[i]) {
+      for (let i = 0; i < paras.length; i++) {
+        const isQuote = i < 2;
+        if (isQuote) {
           ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
           ctx.fillStyle = color;
-          const wrapLines = wrapText(ctx, quoteParts[i], W - 180);
+          const wrapLines = wrapText(ctx, paras[i], W - 180);
           const lh = wrapLines.length * quoteSize * 1.8;
           wrapLines.forEach((l, j) => ctx.fillText(l, W / 2, y + j * quoteSize * 1.8));
           y += lh + 10;
+        } else {
+          y += 6;
+          const bodyH = drawBlockText(ctx, paras[i], W / 2, y, W - 180, bodySize, color);
+          y += bodyH + 6;
         }
-      }
-      if (bodyText.trim()) {
-        y += 6;
-        const bodyH = drawWrappedText(ctx, bodyText, W / 2, y, W - 180, bodySize, color);
-        y += bodyH + 20;
       }
       return y;
     }
@@ -370,33 +364,14 @@ function wrapText(ctx, text, maxWidth) {
   return text.includes(' ') ? _wrapWords(ctx, text, maxWidth) : _wrapChars(ctx, text, maxWidth);
 }
 
-function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
-  ctx.font = `normal ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
-  ctx.fillStyle = color;
-  ctx.textBaseline = 'top';
-
-  const paras = text.split('\n\n').filter(Boolean);
-  let allLines = [];
-  for (let pi = 0; pi < paras.length; pi++) {
-    const p = paras[pi];
-    const lines = p.includes(' ') ? _wrapWords(ctx, p, maxWidth) : _wrapChars(ctx, p, maxWidth);
-    allLines.push(...lines);
-    if (pi < paras.length - 1) allLines.push('');
-  }
-  const lineHeight = fontSize * 1.6;
-  allLines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
-  return allLines.length * lineHeight;
-}
-
-function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
+function drawBlockText(ctx, text, x, y, maxWidth, fontSize, color) {
   ctx.font = `normal ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
 
   const lines = text.includes(' ') ? _wrapWords(ctx, text, maxWidth) : _wrapChars(ctx, text, maxWidth);
-
   const lineHeight = fontSize * 1.6;
-  lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
   return lines.length * lineHeight;
 }
 
