@@ -327,16 +327,20 @@ async function exportImage() {
   bg.src = imgUrl;
 }
 
-function wrapText(ctx, text, maxWidth) {
-  const words = text.split(/( +)/);
+function _lineWidth(ctx, text) {
+  return ctx.measureText(text).width;
+}
+
+function _wrapWords(ctx, text, maxWidth) {
+  const tokens = text.split(/( +)/);
   const lines = [];
   let line = '';
-  for (const w of words) {
-    if (w === '\n') { lines.push(line); line = ''; continue; }
-    const test = line ? line + w : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
+  for (const t of tokens) {
+    if (t === '\n') { lines.push(line); line = ''; continue; }
+    const test = line ? line + t : t;
+    if (_lineWidth(ctx, test) > maxWidth && line) {
       lines.push(line);
-      line = w.trimStart();
+      line = t.trimStart();
     } else {
       line = test;
     }
@@ -345,25 +349,29 @@ function wrapText(ctx, text, maxWidth) {
   return lines;
 }
 
+function _wrapChars(ctx, text, maxWidth) {
+  const chars = text.split('');
+  const lines = [];
+  let line = '';
+  for (const ch of chars) {
+    if (ch === '\n') { lines.push(line); line = ''; }
+    else if (_lineWidth(ctx, line + ch) > maxWidth) { lines.push(line); line = ch; }
+    else { line += ch; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function wrapText(ctx, text, maxWidth) {
+  return text.includes(' ') ? _wrapWords(ctx, text, maxWidth) : _wrapChars(ctx, text, maxWidth);
+}
+
 function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
   ctx.font = `normal ${fontSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
 
-  const words = text.split(/( +)/);
-  let lines = [];
-  let line = '';
-  for (const w of words) {
-    if (w === '\n') { lines.push(line); line = ''; continue; }
-    const test = line ? line + w : w;
-    if (ctx.measureText(test).width > maxWidth && line) {
-      lines.push(line);
-      line = w.trimStart();
-    } else {
-      line = test;
-    }
-  }
-  if (line) lines.push(line);
+  const lines = text.includes(' ') ? _wrapWords(ctx, text, maxWidth) : _wrapChars(ctx, text, maxWidth);
 
   const lineHeight = fontSize * 1.6;
   lines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
