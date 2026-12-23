@@ -280,9 +280,9 @@ async function exportImage() {
         ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
         ctx.fillStyle = color;
         const quoteLines = wrapText(ctx, quoteLine, W - 180);
-        const qh = quoteLines.length * quoteSize * 1.5;
-        quoteLines.forEach((l, i) => ctx.fillText(l, W / 2, y + i * quoteSize * 1.5));
-        y += qh + 20;
+        const qh = quoteLines.length * quoteSize * 1.8;
+        quoteLines.forEach((l, i) => ctx.fillText(l, W / 2, y + i * quoteSize * 1.8));
+        y += qh + 16;
       }
       if (rest) {
         const bodyH = drawWrappedText(ctx, rest, W / 2, y, W - 180, bodySize, color);
@@ -292,18 +292,18 @@ async function exportImage() {
     }
 
     if (selectedLang === 'en') {
-      drawReply(resultData.en_reply || resultData.zh_reply, 240, 28, 22);
+      drawReply(resultData.en_reply || resultData.zh_reply, 140, 28, 22);
     } else if (selectedLang === 'both') {
-      const zhEnd = drawReply(resultData.zh_reply || '', 240, 26, 20) + 20;
+      const zhEnd = drawReply(resultData.zh_reply || '', 140, 26, 20) + 15;
       ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(120, zhEnd);
-      ctx.lineTo(W - 120, zhEnd);
+      ctx.moveTo(60, zhEnd);
+      ctx.lineTo(W - 60, zhEnd);
       ctx.stroke();
-      drawReply(resultData.en_reply || '', zhEnd + 30, 24, 18);
+      drawReply(resultData.en_reply || '', zhEnd + 25, 24, 18);
     } else {
-      drawReply(resultData.zh_reply || '', 240, 30, 24);
+      drawReply(resultData.zh_reply || '', 140, 30, 24);
     }
 
     const link = document.createElement('a');
