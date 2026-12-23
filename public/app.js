@@ -282,19 +282,24 @@ async function exportImage() {
     const color = '#306e7f';
 
     function drawReply(text, startY, quoteSize, bodySize) {
-      const parts = text.split('\n\n');
+      const bodyText = text.split('\n\n').slice(2).filter(Boolean).join('\n\n');
+    if (!bodyText) {
+      // No body paragraphs — render entire text as body
+      const bodyH = drawWrappedText(ctx, text, W / 2, startY, W - 180, bodySize, color);
+      return startY + bodyH + 20;
+    }
+    const quoteParts = text.split('\n\n').slice(0, 2);
       let y = startY;
-      for (let i = 0; i < Math.min(2, parts.length); i++) {
-        if (parts[i]) {
+      for (let i = 0; i < quoteParts.length; i++) {
+        if (quoteParts[i]) {
           ctx.font = `bold ${quoteSize}px "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif`;
           ctx.fillStyle = color;
-          const wrapLines = wrapText(ctx, parts[i], W - 180);
+          const wrapLines = wrapText(ctx, quoteParts[i], W - 180);
           const lh = wrapLines.length * quoteSize * 1.8;
           wrapLines.forEach((l, j) => ctx.fillText(l, W / 2, y + j * quoteSize * 1.8));
           y += lh + 10;
         }
       }
-      const bodyText = parts.slice(2).join('\n\n');
       if (bodyText.trim()) {
         y += 6;
         const bodyH = drawWrappedText(ctx, bodyText, W / 2, y, W - 180, bodySize, color);
@@ -370,16 +375,14 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
 
-  text = text.replace(/\n{3,}/g, '\n\n');
-  const paras = text.split('\n\n');
+  const paras = text.split('\n\n').filter(Boolean);
   let allLines = [];
-  for (const para of paras) {
-    if (!para) { allLines.push(''); continue; }
-    const lines = para.includes(' ') ? _wrapWords(ctx, para, maxWidth) : _wrapChars(ctx, para, maxWidth);
+  for (let pi = 0; pi < paras.length; pi++) {
+    const p = paras[pi];
+    const lines = p.includes(' ') ? _wrapWords(ctx, p, maxWidth) : _wrapChars(ctx, p, maxWidth);
     allLines.push(...lines);
-    allLines.push('');
+    if (pi < paras.length - 1) allLines.push('');
   }
-  allLines = allLines.filter((l, i, a) => !(l === '' && a[i-1] === ''));
   const lineHeight = fontSize * 1.6;
   allLines.forEach((l, i) => ctx.fillText(l, x, startY + i * lineHeight));
   return allLines.length * lineHeight;
