@@ -328,13 +328,18 @@ async function exportImage() {
 }
 
 function wrapText(ctx, text, maxWidth) {
-  const chars = text.split('');
+  const words = text.split(/( +)/);
   const lines = [];
   let line = '';
-  for (const ch of chars) {
-    if (ch === '\n') { lines.push(line); line = ''; }
-    else if (ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ch; }
-    else { line += ch; }
+  for (const w of words) {
+    if (w === '\n') { lines.push(line); line = ''; continue; }
+    const test = line ? line + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w.trimStart();
+    } else {
+      line = test;
+    }
   }
   if (line) lines.push(line);
   return lines;
@@ -345,13 +350,18 @@ function drawWrappedText(ctx, text, x, startY, maxWidth, fontSize, color) {
   ctx.fillStyle = color;
   ctx.textBaseline = 'top';
 
-  const chars = text.split('');
+  const words = text.split(/( +)/);
   let lines = [];
   let line = '';
-  for (const ch of chars) {
-    if (ch === '\n') { lines.push(line); line = ''; }
-    else if (ctx.measureText(line + ch).width > maxWidth) { lines.push(line); line = ch; }
-    else { line += ch; }
+  for (const w of words) {
+    if (w === '\n') { lines.push(line); line = ''; continue; }
+    const test = line ? line + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w.trimStart();
+    } else {
+      line = test;
+    }
   }
   if (line) lines.push(line);
 
