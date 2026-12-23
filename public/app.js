@@ -296,18 +296,18 @@ async function exportImage() {
     }
 
     if (selectedLang === 'en') {
-      drawReply(resultData.en_reply || resultData.zh_reply, 220, 28, 22);
+      drawReply(resultData.en_reply || resultData.zh_reply, 220, 29, 23);
     } else if (selectedLang === 'both') {
-      const zhEnd = drawReply(resultData.zh_reply || '', 220, 26, 20) + 15;
+      const zhEnd = drawReply(resultData.zh_reply || '', 220, 27, 21) + 15;
       ctx.strokeStyle = 'rgba(48,110,127,0.3)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(60, zhEnd);
       ctx.lineTo(W - 60, zhEnd);
       ctx.stroke();
-      drawReply(resultData.en_reply || '', zhEnd + 25, 24, 18);
+      drawReply(resultData.en_reply || '', zhEnd + 25, 25, 19);
     } else {
-      drawReply(resultData.zh_reply || '', 220, 30, 24);
+      drawReply(resultData.zh_reply || '', 220, 32, 26);
     }
 
     const link = document.createElement('a');
