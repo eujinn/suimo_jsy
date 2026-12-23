@@ -336,11 +336,11 @@ function _lineWidth(ctx, text) {
 }
 
 function _wrapWords(ctx, text, maxWidth) {
+  text = text.replace(/\n/g, ' ');
   const tokens = text.split(/( +)/);
   const lines = [];
   let line = '';
   for (const t of tokens) {
-    if (t === '\n') { lines.push(line); line = ''; continue; }
     const test = line ? line + t : t;
     if (_lineWidth(ctx, test) > maxWidth && line) {
       lines.push(line);
