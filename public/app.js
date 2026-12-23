@@ -94,6 +94,10 @@ function renderLanguagePicker() {
   document.querySelectorAll('.lang-picker .mcq-option').forEach((btn) => {
     btn.addEventListener('click', () => {
       selectedLang = btn.dataset.lang;
+      document.getElementById('loading-text').textContent =
+        selectedLang === 'en' ? 'Finding the perfect Jing Si aphorism for you...' : '正在為您尋找最適合的靜思語...';
+      document.getElementById('loading-hint').textContent =
+        selectedLang === 'en' ? 'Calm your mind, await wisdom' : '沉澱心情，靜待智慧';
       currentStep = 0;
       renderQuestion();
     });
@@ -233,6 +237,8 @@ function formatReply(text) {
 function showResult(data) {
   loadingContainer.classList.add('hidden');
   resultContainer.classList.remove('hidden');
+  document.querySelector('.result-header h2').textContent =
+    selectedLang === 'en' ? 'A Jing Si Aphorism for You' : '獻給您的靜思語';
 
   const isBoth = selectedLang === 'both';
   let html = '';
