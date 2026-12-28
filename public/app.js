@@ -1,7 +1,7 @@
 const questions = [
   {
     id: 1,
-    text: { zh: '您今天的心情如何？', en: 'How are you feeling today?' },
+    text: { zh: '您最近的心情如何？', en: 'How are you feeling today?' },
     options: [
       { label: { zh: '開心愉快', en: 'Happy & Joyful' }, value: '今天心情開心愉快，充滿正能量' },
       { label: { zh: '平靜安穩', en: 'Calm & Peaceful' }, value: '今天心情平靜安穩，沒有特別波動' },
