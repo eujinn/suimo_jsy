@@ -149,7 +149,7 @@ Pick the 1 best quote from:
 
 **zh_reply** — Traditional Chinese only:
 Line 1: 「picked quote」
-Line 2: ——证严法师静思语
+Line 2: ——證嚴法師靜思語
 Line 3+: 3–4 moderate sentences (~120–150 chars total). Warm empathy. Use "您".
 Separate EVERY sentence with \\n\\n (one sentence per paragraph).
 No English text. Quote only in line 1.
@@ -161,13 +161,13 @@ Line 3+: 3–4 moderate sentences (~80–100 words). Same meaning as zh. Separat
 No Chinese text. English quote only.
 
 Example format (note each sentence on its own line with \\n\\n):
-zh_reply: "「quote」\\n\\n——证严法师静思语\\n\\nFirst empathy sentence.\\n\\nSecond sentence."
+zh_reply: "「quote」\\n\\n——證嚴法師靜思語\\n\\nFirst empathy sentence.\\n\\nSecond sentence."
 en_reply: "\\"English quote\\"\\n\\n— Master Cheng Yen\\n\\nFirst empathy sentence.\\n\\nSecond sentence."
 
 JSON:
 {{
   "quote_id": 176,
-  "zh_reply": "「擁有是負擔，不計較就自在」 ——证严法师静思语\\n\\nEmpathy sentence.\\n\\nNext thought.",
+  "zh_reply": "「擁有是負擔，不計較就自在」 ——證嚴法師靜思語\\n\\nEmpathy sentence.\\n\\nNext thought.",
   "en_reply": "\\"Possession is a burden\\" — Master Cheng Yen\\n\\nEmpathy sentence.\\n\\nNext thought."
 }}"""
 
@@ -205,7 +205,7 @@ JSON:
                 en_text = parsed.get("en_reply", "").replace("*", "").strip()
 
                 if "——" not in zh_text:
-                    zh_text = f"「{chosen_quote['content']}」 ——证严法师静思语\n\n{zh_text}"
+                    zh_text = f"「{chosen_quote['content']}」 ——證嚴法師靜思語\n\n{zh_text}"
                 import re
                 en_text = re.sub(r'「[^」]+」', '', en_text).strip()
                 en_text = re.sub(r'[\u4e00-\u9fff]{3,}法師.*?(?:\n|$)', '', en_text).strip()
