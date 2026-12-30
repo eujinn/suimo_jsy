@@ -264,7 +264,7 @@ function showResult(data) {
 }
 
 async function exportImage() {
-  const imgUrl = '/静思语.jpeg';
+  const imgUrl = '/background.jpeg';
   const bg = new Image();
   bg.crossOrigin = 'anonymous';
 
