@@ -264,7 +264,7 @@ function showResult(data) {
 }
 
 async function exportImage() {
-  const imgUrl = '/background.jpeg';
+  const imgUrl = '/bg.jpg';
   const bg = new Image();
   bg.crossOrigin = 'anonymous';
 
